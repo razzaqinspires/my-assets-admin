@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: white;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 500px;
+  margin: auto;
+}
+
+.card {
+  background: #1e293b;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  padding: 10px;
+  width: 100%;
+  border: none;
+  border-radius: 8px;
+  background: #22c55e;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #16a34a;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div class="card" id="loginBox">
+  <h2>🔐 Login Admin</h2>
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- PANEL ADMIN -->
+<div id="adminPanel" style="display:none;">
+
+  <div class="card">
+    <h2>💰 Input Pendapatan</h2>
+    <input type="number" id="jumlah" placeholder="Jumlah (Rp)">
+    <input type="text" id="deskripsi" placeholder="Deskripsi (opsional)">
+    <button onclick="kirimPendapatan()">Simpan Pendapatan</button>
+  </div>
+
+  <div class="card">
+    <h2>🏦 Update Tabungan</h2>
+    <input type="number" id="tabunganInput" placeholder="Total Tabungan">
+    <button onclick="updateTabungan()">Simpan Tabungan</button>
+  </div>
+
+  <div class="card">
+    <h2>🏠 Update Aset</h2>
+    <input type="number" id="asetInput" placeholder="Total Aset">
+    <button onclick="updateAset()">Simpan Aset</button>
+  </div>
+
+  <div class="card">
+    <button onclick="logout()">Logout</button>
+  </div>
+
+</div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+// 🔑 CONFIG FIREBASE
+const firebaseConfig = {
+  apiKey: "AIzaSyAyQGkfR1CK2oznD5hc8ZKuNgpiierBumk",
+  authDomain: "aion-network.firebaseapp.com",
+  databaseURL: "https://aion-network-default-rtdb.firebaseio.com",
+  projectId: "aion-network",
+  storageBucket: "aion-network.firebasestorage.app",
+  messagingSenderId: "419947104934",
+  appId: "1:419947104934:web:4544ff44cbb7b64c098267",
+  measurementId: "G-FVSVFV6KJ5"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+
+// LOGIN
+window.login = () => {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  signInWithEmailAndPassword(auth, email, password)
+    .then(() => alert("Login berhasil"))
+    .catch(err => alert(err.message));
+};
+
+// AUTO LOGIN CHECK
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
+  }
+});
+
+// INPUT PENDAPATAN
+window.kirimPendapatan = () => {
+  const jumlah = parseInt(document.getElementById("jumlah").value);
+  const deskripsi = document.getElementById("deskripsi").value || "-";
+
+  if (!jumlah) return alert("Masukkan jumlah!");
+
+  navigator.geolocation.getCurrentPosition((pos) => {
+    const lokasi = pos.coords.latitude + ", " + pos.coords.longitude;
+    const tanggal = new Date().toLocaleString("id-ID");
+
+    push(ref(db, "pendapatan"), {
+      jumlah,
+      deskripsi,
+      tanggal,
+      lokasi
+    });
+
+    alert("Pendapatan tersimpan!");
+  });
+};
+
+// UPDATE TABUNGAN
+window.updateTabungan = () => {
+  const value = parseInt(document.getElementById("tabunganInput").value);
+  if (!value) return alert("Isi jumlah!");
+
+  set(ref(db, "tabungan"), value);
+  alert("Tabungan diperbarui!");
+};
+
+// UPDATE ASET
+window.updateAset = () => {
+  const value = parseInt(document.getElementById("asetInput").value);
+  if (!value) return alert("Isi jumlah!");
+
+  set(ref(db, "aset"), value);
+  alert("Aset diperbarui!");
+};
+
+// LOGOUT
+window.logout = () => {
+  signOut(auth).then(() => location.reload());
+};
+</script>
+
+</body>
+</html>
